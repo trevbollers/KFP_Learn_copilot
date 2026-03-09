@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: kfp-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+      MONGO_INITDB_DATABASE: kfp_main
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+
+  api:
+    build: ../api/KfpApi
+    container_name: kfp-api
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      MONGO_CONNECTION_STRING: "mongodb://root:example@mongo:27017"
+      MONGO_DATABASE_NAME: "kfp_main"
+      JWT_SECRET: "super-dev-secret"
+      JWT_ISSUER: "kfp-api"
+      JWT_AUDIENCE: "kfp-clients"
+    ports:
+      - "5000:8080"
+
+  web:
+    build: ../web
+    container_name: kfp-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: "http://localhost:5000"
+    ports:
+      - "3000:3000"
+
+volumes:
+  mongo-data:

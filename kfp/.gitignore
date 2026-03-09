@@ -1,0 +1,13 @@
+# Env
+.env
+.env.*
+/infra/mongo-data
+
+# Node
+/web/node_modules
+/web/.next
+
+# .NET
+/api/KfpApi/bin
+/api/KfpApi/obj
+/api/KfpApi/.vs

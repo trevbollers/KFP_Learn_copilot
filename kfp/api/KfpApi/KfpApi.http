@@ -1,0 +1,6 @@
+@KfpApi_HostAddress = http://localhost:5068
+
+GET {{KfpApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
